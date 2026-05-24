@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gaya Archimedes - Fisika Kelas 11</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f0fdfa;
+            color: #0f172a;
+        }
+
+        .slide-container { min-height: calc(100vh - 80px); }
+
+        .slide {
+            display: none;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.5s ease-in-out;
+        }
+
+        .slide.active {
+            display: flex;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb { background: #0d9488; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #0f766e; }
+
+        .water-wave { animation: wave 3s ease-in-out infinite alternate; }
+        @keyframes wave {
+            0% { border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%; }
+            100% { border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; }
+        }
+
+        /* Menu Card Hover */
+        .menu-card { transition: all 0.3s; }
+        .menu-card:hover { transform: translateY(-5px); box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); }
+
+        /* Quiz Button styles */
+        .option-btn { transition: all 0.2s; }
+        .option-btn:hover:not(:disabled) { transform: scale(1.02); background-color: #e0f2fe; }
+        .option-btn.correct { background-color: #dcfce7; border-color: #22c55e; color: #166534; }
+        .option-btn.wrong { background-color: #fee2e2; border-color: #ef4444; color: #991b1b; }
+
+        /* Drag and Drop Styles */
+        .draggable, .word-draggable { cursor: grab; transition: transform 0.2s; }
+        .draggable:active, .word-draggable:active { cursor: grabbing; transform: scale(1.05); }
+        .dropzone { transition: background-color 0.3s, border-color 0.3s; }
+        .dropzone.hovered { background-color: #ccfbf1; border-color: #0d9488; }
+        
+        /* Shake Animation for wrong drop */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            50% { transform: translateX(5px); }
+            75% { transform: translateX(-5px); }
+        }
+        .shake-err { animation: shake 0.4s; background-color: #fee2e2 !important; border-color: #ef4444 !important; }
+        
+        /* Video Aspect Ratio Container */
+        .video-container {
+            position: relative;
+            padding-bottom: 56.25%; /* 16:9 */
+            height: 0;
+            overflow: hidden;
+            border-radius: 1rem;
+        }
+        .video-container iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Toast notification */
+        .toast-active {
+            opacity: 1 !important;
+            transform: translate(-50%, 0) !important;
+            pointer-events: auto !important;
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen bg-gradient-to-br from-teal-50 to-blue-100 overflow-x-hidden">
+
+    <!-- Toast Notification (Untuk error Fullscreen di Google Sites) -->
+    <div id="toast" class="fixed bottom-24 left-1/2 transform -translate-x-1/2 translate-y-4 bg-slate-800 text-white px-6 py-3 rounded-xl shadow-2xl transition-all duration-300 opacity-0 pointer-events-none z-[100] text-sm w-[90%] sm:w-auto text-center border border-slate-700 flex flex-col sm:flex-row items-center gap-3">
+        <i class="fa-solid fa-circle-exclamation text-yellow-400 text-lg"></i>
+        <span id="toast-msg">Layar penuh diblokir oleh Google Sites.</span>
+        <button onclick="window.open(location.href, '_blank')" class="bg-teal-600 hover:bg-teal-500 text-white font-bold py-1.5 px-4 rounded-lg whitespace-nowrap mt-2 sm:mt-0 transition">
+            Buka Tab Baru <i class="fa-solid fa-external-link-alt ml-1 text-xs"></i>
+        </button>
+    </div>
+
+    <!-- Header / Navigation Bar -->
+    <header class="bg-white shadow-md fixed top-0 w-full z-50 h-16 flex items-center justify-between px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center gap-4 text-teal-700">
+            <i class="fa-solid fa-water text-2xl"></i>
+            <h1 class="font-bold text-lg hidden sm:block">Fisika Kelas 11</h1>
+            
+            <!-- Tombol Ke Menu -->
+            <button id="btn-header-menu" onclick="goToSlide(1)" class="hidden bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold py-1 px-3 rounded-full transition items-center gap-2 border border-slate-300">
+                <i class="fa-solid fa-bars"></i> Menu
+            </button>
+        </div>
+        <div class="flex items-center gap-3">
+            <div class="flex items-center gap-2 bg-teal-100 px-3 py-1 rounded-full text-teal-800 font-semibold text-sm">
+                <span>Hal <span id="current-page-indicator">1</span>/<span id="total-page-indicator">16</span></span>
+            </div>
+            <!-- Tombol Fullscreen -->
+            <button onclick="toggleFullScreen()" class="w-8 h-8 flex items-center justify-center bg-slate-100 hover:bg-teal-100 hover:text-teal-700 text-slate-600 rounded-full transition border border-slate-300" title="Layar Penuh">
+                <i class="fa-solid fa-expand" id="icon-fullscreen"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow pt-20 pb-24 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto w-full slide-container flex items-center justify-center relative">
+        
+        <!-- Slide 1: Cover -->
+        <section class="slide active flex-col items-center text-center w-full" id="slide-1">
+            <div class="relative w-48 h-48 sm:w-64 sm:h-64 mb-6 text-teal-600">
+                <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" class="w-full h-full drop-shadow-xl water-wave bg-teal-200">
+                    <path fill="#0d9488" d="M38.8,-53.4C51.6,-45.3,64.4,-36.5,71.2,-23.7C78,-10.8,78.9,6.1,73.1,20.3C67.3,34.5,54.8,45.9,40.7,52.2C26.7,58.4,11.2,59.5,-2.9,63.5C-16.9,67.6,-29.3,74.6,-40.4,70.1C-51.5,65.6,-61.3,49.6,-67.2,33.1C-73.1,16.6,-75.1,-0.5,-69.8,-14.8C-64.5,-29.2,-51.9,-40.7,-38.7,-48.8C-25.5,-56.9,-12.7,-61.5,-0.1,-61.4C12.5,-61.2,25.9,-61.5,38.8,-53.4Z" transform="translate(100 100)" />
+                    <g transform="translate(60, 70)">
+                        <rect x="20" y="20" width="40" height="40" fill="#f59e0b" rx="5" stroke="#fff" stroke-width="2"/>
+                        <path d="M0,50 Q40,70 80,50 Q40,30 0,50 Z" fill="#38bdf8" opacity="0.8"/>
+                    </g>
+                </svg>
+            </div>
+            <h2 class="text-teal-600 font-bold tracking-widest uppercase text-sm mb-2">Materi Fisika SMA Kelas 11</h2>
+            <h1 class="text-4xl sm:text-5xl font-extrabold text-slate-800 mb-4 leading-tight">GAYA ARCHIMEDES</h1>
+            <p class="text-slate-600 mb-8 max-w-lg text-lg">Jelajahi misteri di balik benda yang mengapung, melayang, dan tenggelam dalam fluida.</p>
+            <div class="bg-white px-6 py-3 rounded-full shadow-sm mb-8 border border-teal-100 flex items-center gap-3">
+                <i class="fa-solid fa-user-graduate text-teal-500"></i>
+                <span class="text-sm text-slate-700 font-medium">Oleh: <strong class="text-teal-700">I Gede Yokta Pradana</strong></span>
+            </div>
+            <button onclick="nextSlide()" class="bg-teal-600 hover:bg-teal-700 text-white font-bold py-3 px-8 rounded-full shadow-lg transition transform hover:scale-105 flex items-center gap-2">
+                Mulai Belajar <i class="fa-solid fa-arrow-right"></i>
+            </button>
+        </section>
+
+        <!-- Slide 2: Menu Utama -->
+        <section class="slide flex-col w-full bg-white rounded-3xl shadow-xl p-6 sm:p-10" id="slide-2">
+            <div class="text-center mb-8 border-b pb-4">
+                <h2 class="text-3xl font-bold text-slate-800"><i class="fa-solid fa-compass text-teal-600 mr-2"></i> Menu Navigasi</h2>
+                <p class="text-slate-600 mt-2">Pilih bagian materi yang ingin kamu pelajari</p>
+            </div>
+            
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+                <button onclick="goToSlide(2)" class="menu-card bg-slate-50 border border-slate-200 p-4 rounded-2xl flex flex-col items-center text-center">
+                    <div class="text-blue-500 text-3xl mb-2"><i class="fa-solid fa-bullseye"></i></div>
+                    <span class="font-bold text-slate-700 text-sm">Tujuan & Konsep</span>
+                </button>
+                <button onclick="goToSlide(4)" class="menu-card bg-slate-50 border border-slate-200 p-4 rounded-2xl flex flex-col items-center text-center">
+                    <div class="text-teal-500 text-3xl mb-2"><i class="fa-solid fa-book-open"></i></div>
+                    <span class="font-bold text-slate-700 text-sm">Materi Teori</span>
+                </button>
+                <button onclick="goToSlide(7)" class="menu-card bg-slate-50 border border-slate-200 p-4 rounded-2xl flex flex-col items-center text-center">
+                    <div class="text-red-500 text-3xl mb-2"><i class="fa-brands fa-youtube"></i></div>
+                    <span class="font-bold text-slate-700 text-sm">Video Edukasi</span>
+                </button>
+                <button onclick="goToSlide(8)" class="menu-card bg-slate-50 border border-slate-200 p-4 rounded-2xl flex flex-col items-center text-center">
+                    <div class="text-purple-500 text-3xl mb-2"><i class="fa-solid fa-flask"></i></div>
+                    <span class="font-bold text-slate-700 text-sm">Simulasi Virtual</span>
+                </button>
+                <button onclick="goToSlide(9)" class="menu-card bg-slate-50 border border-slate-200 p-4 rounded-2xl flex flex-col items-center text-center relative overflow-hidden">
+                    <div class="text-orange-500 text-3xl mb-2"><i class="fa-solid fa-puzzle-piece"></i></div>
+                    <span class="font-bold text-slate-700 text-sm">Game Klasifikasi</span>
+                </button>
+                <button onclick="goToSlide(10)" class="menu-card bg-slate-50 border border-slate-200 p-4 rounded-2xl flex flex-col items-center text-center relative overflow-hidden">
+                    <div class="absolute top-0 right-0 bg-yellow-400 text-yellow-900 text-[9px] font-bold px-2 py-1 rounded-bl-lg">BARU</div>
+                    <div class="text-emerald-500 text-3xl mb-2"><i class="fa-solid fa-hand-pointer"></i></div>
+                    <span class="font-bold text-slate-700 text-sm">Drag the Word</span>
+                </button>
+                <button onclick="goToSlide(11)" class="menu-card bg-slate-50 border border-slate-200 p-4 rounded-2xl flex flex-col items-center text-center relative overflow-hidden">
+                    <div class="absolute top-0 right-0 bg-yellow-400 text-yellow-900 text-[9px] font-bold px-2 py-1 rounded-bl-lg">BARU</div>
+                    <div class="text-indigo-500 text-3xl mb-2"><i class="fa-solid fa-keyboard"></i></div>
+                    <span class="font-bold text-slate-700 text-sm">Isian Singkat</span>
+                </button>
+                <button onclick="goToSlide(12)" class="menu-card bg-slate-50 border border-slate-200 p-4 rounded-2xl flex flex-col items-center text-center relative overflow-hidden">
+                    <div class="absolute top-0 right-0 bg-yellow-400 text-yellow-900 text-[9px] font-bold px-2 py-1 rounded-bl-lg">BARU</div>
+                    <div class="text-pink-500 text-3xl mb-2"><i class="fa-regular fa-image"></i></div>
+                    <span class="font-bold text-slate-700 text-sm">Tebak Gambar</span>
+                </button>
+                <button onclick="goToSlide(13)" class="menu-card bg-slate-50 border border-slate-200 p-4 rounded-2xl flex flex-col items-center text-center">
+                    <div class="text-sky-500 text-3xl mb-2"><i class="fa-solid fa-clipboard-check"></i></div>
+                    <span class="font-bold text-slate-700 text-sm">Kuis & Rangkuman</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- Slide 3: Tujuan Pembelajaran -->
+        <section class="slide flex-col w-full bg-white rounded-3xl shadow-xl p-6 sm:p-10" id="slide-3">
+            <div class="flex items-center gap-4 mb-8 border-b pb-4">
+                <div class="w-12 h-12 bg-teal-100 rounded-full flex items-center justify-center text-teal-600 text-2xl">
+                    <i class="fa-solid fa-bullseye"></i>
+                </div>
+                <h2 class="text-3xl font-bold text-slate-800">Tujuan Pembelajaran</h2>
+            </div>
+            <p class="text-slate-600 mb-6 italic">Berdasarkan Kurikulum Merdeka, setelah mempelajari materi ini, siswa diharapkan mampu:</p>
+            <div class="grid gap-4 sm:grid-cols-1 md:grid-cols-3">
+                <div class="bg-blue-50 p-6 rounded-2xl border border-blue-100">
+                    <div class="text-blue-500 text-3xl mb-4"><i class="fa-solid fa-book-open"></i></div>
+                    <h3 class="font-bold text-slate-800 mb-2">1. Memahami Konsep</h3>
+                    <p class="text-sm text-slate-600">Menjelaskan pengertian Gaya Archimedes dan merumuskan persamaannya dengan benar.</p>
+                </div>
+                <div class="bg-teal-50 p-6 rounded-2xl border border-teal-100">
+                    <div class="text-teal-500 text-3xl mb-4"><i class="fa-solid fa-scale-balanced"></i></div>
+                    <h3 class="font-bold text-slate-800 mb-2">2. Menganalisis Keadaan</h3>
+                    <p class="text-sm text-slate-600">Menganalisis syarat-syarat benda ketika terapung, melayang, dan tenggelam di dalam fluida.</p>
+                </div>
+                <div class="bg-orange-50 p-6 rounded-2xl border border-orange-100">
+                    <div class="text-orange-500 text-3xl mb-4"><i class="fa-solid fa-lightbulb"></i></div>
+                    <h3 class="font-bold text-slate-800 mb-2">3. Aplikasi Nyata</h3>
+                    <p class="text-sm text-slate-600">Mengidentifikasi dan menjelaskan penerapan prinsip Archimedes dalam teknologi dan kehidupan.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 4: Peta Konsep -->
+        <section class="slide flex-col w-full bg-white rounded-3xl shadow-xl p-6 sm:p-10" id="slide-4">
+            <div class="flex items-center gap-4 mb-8 border-b pb-4">
+                <div class="w-12 h-12 bg-teal-100 rounded-full flex items-center justify-center text-teal-600 text-2xl">
+                    <i class="fa-solid fa-sitemap"></i>
+                </div>
+                <h2 class="text-3xl font-bold text-slate-800">Peta Konsep</h2>
+            </div>
+            
+            <div class="flex flex-col items-center w-full py-8">
+                <div class="bg-teal-600 text-white font-bold py-3 px-6 rounded-xl shadow-md w-48 text-center z-10">FLUIDA STATIS</div>
+                <div class="h-8 w-1 bg-teal-300"></div>
+                <div class="bg-blue-600 text-white font-bold py-3 px-6 rounded-xl shadow-md w-56 text-center z-10">GAYA ARCHIMEDES</div>
+                <div class="h-8 w-1 bg-teal-300"></div>
+                
+                <div class="w-full max-w-2xl border-t-4 border-teal-300 relative flex justify-between px-10 pt-8 mt-[-4px]">
+                    <div class="flex flex-col items-center w-1/3 relative">
+                        <div class="absolute h-8 w-1 bg-teal-300 top-[-32px]"></div>
+                        <div class="bg-white border-2 border-slate-300 text-slate-700 font-semibold py-2 px-4 rounded-lg shadow-sm w-full text-center mb-4 text-sm">Pengertian & Rumus</div>
+                    </div>
+                    <div class="flex flex-col items-center w-1/3 relative">
+                        <div class="absolute h-8 w-1 bg-teal-300 top-[-32px]"></div>
+                        <div class="bg-white border-2 border-teal-400 text-teal-800 font-semibold py-2 px-4 rounded-lg shadow-sm w-full text-center mb-4 text-sm">Keadaan Benda</div>
+                        <div class="flex flex-col gap-2 w-full text-xs">
+                            <div class="bg-teal-50 px-2 py-1 rounded border border-teal-200 text-center">Terapung</div>
+                            <div class="bg-teal-50 px-2 py-1 rounded border border-teal-200 text-center">Melayang</div>
+                            <div class="bg-teal-50 px-2 py-1 rounded border border-teal-200 text-center">Tenggelam</div>
+                        </div>
+                    </div>
+                    <div class="flex flex-col items-center w-1/3 relative">
+                        <div class="absolute h-8 w-1 bg-teal-300 top-[-32px]"></div>
+                        <div class="bg-white border-2 border-orange-400 text-orange-800 font-semibold py-2 px-4 rounded-lg shadow-sm w-full text-center mb-4 text-sm">Penerapan</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 5: Materi Inti 1 - Pengertian -->
+        <section class="slide flex-col w-full bg-white rounded-3xl shadow-xl p-6 sm:p-10" id="slide-5">
+             <div class="flex items-center gap-4 mb-6 border-b pb-4">
+                <span class="bg-teal-100 text-teal-700 font-bold px-3 py-1 rounded-lg text-sm">Materi 1</span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-slate-800">Apa itu Hukum Archimedes?</h2>
+            </div>
+            
+            <div class="flex flex-col md:flex-row gap-8 items-center">
+                <div class="flex-1">
+                    <p class="text-slate-700 text-lg mb-4 leading-relaxed">
+                        Hukum Archimedes berbunyi: <br>
+                        <strong class="text-teal-700 italic">"Suatu benda yang dicelupkan sebagian atau seluruhnya ke dalam zat cair akan mengalami gaya ke atas yang besarnya sama dengan berat zat cair yang dipindahkan oleh benda tersebut."</strong>
+                    </p>
+                    <div class="bg-blue-50 p-5 rounded-xl border-l-4 border-blue-500">
+                        <h3 class="font-bold text-slate-800 mb-2">Rumus Matematis:</h3>
+                        <div class="text-center py-2 bg-white rounded shadow-sm">
+                            <span class="text-2xl font-serif font-bold text-blue-700">F<sub class="text-sm">a</sub> = &rho;<sub class="text-sm">f</sub> &times; g &times; V<sub class="text-sm">bf</sub></span>
+                        </div>
+                        <ul class="text-sm text-slate-600 mt-3 space-y-1">
+                            <li><strong>F<sub>a</sub></strong> = Gaya Apung (Newton)</li>
+                            <li><strong>&rho;<sub>f</sub></strong> = Massa jenis fluida (kg/m&sup3;)</li>
+                            <li><strong>g</strong> = Percepatan gravitasi (m/s&sup2;)</li>
+                            <li><strong>V<sub>bf</sub></strong> = Volume benda tercelup (m&sup3;)</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="flex-1 flex justify-center">
+                    <!-- SVG Box Illustration -->
+                    <svg width="250" height="250" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="waterGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.6"/>
+                                <stop offset="100%" stop-color="#0284c7" stop-opacity="0.9"/>
+                            </linearGradient>
+                        </defs>
+                        <path d="M 40 20 L 40 160 C 40 170 50 180 60 180 L 140 180 C 150 180 160 170 160 160 L 160 20" fill="none" stroke="#94a3b8" stroke-width="4"/>
+                        <path d="M 42 80 L 158 80 L 158 160 C 158 168 152 178 140 178 L 60 178 C 48 178 42 168 42 160 Z" fill="url(#waterGrad)"/>
+                        <rect x="75" y="60" width="50" height="50" fill="#f59e0b" rx="5" stroke="#b45309" stroke-width="2"/>
+                        <line x1="100" y1="110" x2="100" y2="140" stroke="#ef4444" stroke-width="3" marker-end="url(#arrowRed)"/>
+                        <text x="110" y="135" fill="#ef4444" font-size="14" font-weight="bold">w</text>
+                        <line x1="100" y1="60" x2="100" y2="20" stroke="#10b981" stroke-width="3" marker-end="url(#arrowGreen)"/>
+                        <text x="110" y="35" fill="#10b981" font-size="14" font-weight="bold">F<tspan dy="5" font-size="10">a</tspan></text>
+                        <marker id="arrowRed" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#ef4444" /></marker>
+                        <marker id="arrowGreen" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 10 5 L 0 0 L 0 10 z" fill="#10b981" /></marker>
+                    </svg>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 6: Materi Inti 2 - Terapung, Melayang, Tenggelam -->
+        <section class="slide flex-col w-full bg-white rounded-3xl shadow-xl p-6 sm:p-10" id="slide-6">
+            <div class="flex items-center gap-4 mb-6 border-b pb-4">
+                <span class="bg-teal-100 text-teal-700 font-bold px-3 py-1 rounded-lg text-sm">Materi 2</span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-slate-800">Keadaan Benda dalam Fluida</h2>
+            </div>
+            <p class="text-slate-600 mb-6">Posisi ditentukan perbandingan <strong class="text-slate-800">Massa Jenis Benda (&rho;<sub>b</sub>)</strong> dan <strong class="text-slate-800">Fluida (&rho;<sub>f</sub>)</strong>.</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Terapung -->
+                <div class="bg-white border-2 border-blue-100 rounded-xl p-4 text-center">
+                    <h3 class="font-bold text-blue-600 text-xl mb-2">Terapung</h3>
+                    <div class="h-32 flex justify-center items-center relative mb-3">
+                        <div class="w-full h-1/2 bg-blue-200 absolute bottom-0 rounded-b-lg"></div>
+                        <div class="w-12 h-12 bg-orange-400 absolute border-2 border-white rounded z-10" style="bottom: 30%;"></div>
+                    </div>
+                    <div class="bg-blue-50 py-2 rounded mb-2 text-sm font-semibold">&rho;<sub>b</sub> &lt; &rho;<sub>f</sub></div>
+                    <p class="text-xs text-slate-600">Benda di atas permukaan. (Contoh: Kayu di air).</p>
+                </div>
+                <!-- Melayang -->
+                <div class="bg-white border-2 border-teal-100 rounded-xl p-4 text-center">
+                    <h3 class="font-bold text-teal-600 text-xl mb-2">Melayang</h3>
+                    <div class="h-32 flex justify-center items-center relative mb-3">
+                        <div class="w-full bg-teal-200 absolute bottom-0 rounded-b-lg top-0 h-full opacity-50"></div>
+                        <div class="w-12 h-12 bg-orange-400 absolute border-2 border-white rounded z-10" style="bottom: 40%;"></div>
+                    </div>
+                    <div class="bg-teal-50 py-2 rounded mb-2 text-sm font-semibold">&rho;<sub>b</sub> = &rho;<sub>f</sub></div>
+                    <p class="text-xs text-slate-600">Benda sepenuhnya tercelup. (Contoh: Telur di air garam).</p>
+                </div>
+                <!-- Tenggelam -->
+                <div class="bg-white border-2 border-slate-200 rounded-xl p-4 text-center">
+                    <h3 class="font-bold text-slate-700 text-xl mb-2">Tenggelam</h3>
+                    <div class="h-32 flex justify-center items-center relative mb-3">
+                        <div class="w-full bg-blue-200 absolute bottom-0 rounded-b-lg top-0 h-full opacity-50"></div>
+                        <div class="w-12 h-12 bg-orange-400 absolute border-2 border-white rounded z-10" style="bottom: 0%;"></div>
+                    </div>
+                    <div class="bg-slate-100 py-2 rounded mb-2 text-sm font-semibold">&rho;<sub>b</sub> &gt; &rho;<sub>f</sub></div>
+                    <p class="text-xs text-slate-600">Benda di dasar wadah. (Contoh: Besi di air).</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 7: Materi Inti 3 - Penerapan -->
+        <section class="slide flex-col w-full bg-white rounded-3xl shadow-xl p-6 sm:p-10" id="slide-7">
+            <div class="flex items-center gap-4 mb-6 border-b pb-4">
+                <span class="bg-teal-100 text-teal-700 font-bold px-3 py-1 rounded-lg text-sm">Materi 3</span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-slate-800">Penerapan Gaya Archimedes</h2>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="flex items-start gap-4 p-4 border border-slate-100 rounded-xl bg-slate-50">
+                    <div class="text-blue-500 text-4xl w-16 text-center"><i class="fa-solid fa-ship"></i></div>
+                    <div>
+                        <h3 class="font-bold text-slate-800 mb-1">Kapal Laut</h3>
+                        <p class="text-sm text-slate-600">Berongga besar agar volume maksimal, sehingga massa jenis rata-rata kapal lebih kecil dari air laut.</p>
+                    </div>
+                </div>
+                <div class="flex items-start gap-4 p-4 border border-slate-100 rounded-xl bg-slate-50">
+                    <div class="text-slate-700 text-4xl w-16 text-center"><i class="fa-solid fa-water"></i></div>
+                    <div>
+                        <h3 class="font-bold text-slate-800 mb-1">Kapal Selam</h3>
+                        <p class="text-sm text-slate-600">Memiliki tangki balast untuk mengatur berat total dengan memasukkan atau mengeluarkan air laut.</p>
+                    </div>
+                </div>
+                <div class="flex items-start gap-4 p-4 border border-slate-100 rounded-xl bg-slate-50">
+                    <div class="text-orange-500 text-4xl w-16 text-center"><i class="fa-brands fa-hotjar"></i></div>
+                    <div>
+                        <h3 class="font-bold text-slate-800 mb-1">Balon Udara</h3>
+                        <p class="text-sm text-slate-600">Udara panas memuai sehingga massa jenisnya lebih kecil dari udara dingin sekitarnya.</p>
+                    </div>
+                </div>
+                <div class="flex items-start gap-4 p-4 border border-slate-100 rounded-xl bg-slate-50">
+                    <div class="text-teal-500 text-4xl w-16 text-center"><i class="fa-solid fa-vial"></i></div>
+                    <div>
+                        <h3 class="font-bold text-slate-800 mb-1">Hidrometer</h3>
+                        <p class="text-sm text-slate-600">Alat pengukur massa jenis zat cair. Semakin kecil massa jenisnya, ia tenggelam semakin dalam.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 8: Video Interaktif -->
+        <section class="slide flex-col w-full bg-white rounded-3xl shadow-xl p-6 sm:p-10" id="slide-8">
+            <div class="flex items-center gap-4 mb-6 border-b pb-4">
+                <div class="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center text-red-600 text-2xl">
+                    <i class="fa-brands fa-youtube"></i>
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-bold text-slate-800">Video Edukasi</h2>
+            </div>
+            <p class="text-slate-600 mb-6">Tonton video eksperimen berikut untuk mengamati langsung bagaimana Hukum Archimedes bekerja secara visual.</p>
+            
+            <div class="w-full max-w-3xl mx-auto shadow-lg rounded-xl overflow-hidden border-4 border-slate-100">
+                <div class="video-container">
+                    <iframe src="https://www.youtube.com/embed/0QCq6GPY8kQ?start=26" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 9: Simulasi Interaktif -->
+        <section class="slide flex-col w-full bg-white rounded-3xl shadow-xl p-6 sm:p-10" id="slide-9">
+            <div class="flex items-center gap-4 mb-6 border-b pb-4">
+                <div class="w-12 h-12 bg-teal-100 rounded-full flex items-center justify-center text-teal-600 text-2xl">
+                    <i class="fa-solid fa-sliders"></i>
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-bold text-slate-800">Simulasi Interaktif</h2>
+            </div>
+            
+            <p class="text-slate-600 mb-6 text-center">Geser slider untuk mengubah <strong class="text-slate-800">Massa Jenis Benda</strong> dan amati (Massa jenis air = 1000 kg/m&sup3;).</p>
+            
+            <div class="flex flex-col md:flex-row items-center justify-center gap-10">
+                <div class="relative w-64 h-80 bg-blue-50 border-x-4 border-b-4 border-slate-300 rounded-b-lg overflow-hidden flex justify-center shadow-inner">
+                    <div class="absolute bottom-0 w-full h-3/4 bg-blue-300 opacity-60"></div>
+                    <div class="absolute w-full h-1 bg-blue-400" style="bottom: 75%;"></div>
+                    <div class="absolute top-2 left-2 text-xs text-blue-800 font-bold bg-white px-2 py-1 rounded opacity-70">Air (1000)</div>
+                    
+                    <div id="sim-block" class="absolute w-16 h-16 bg-orange-500 border-2 border-orange-700 rounded-sm shadow-md transition-all duration-700 ease-in-out flex items-center justify-center text-white font-bold text-xs" style="bottom: 60%;">
+                        <span id="sim-block-text">500</span>
+                    </div>
+                </div>
+
+                <div class="flex flex-col gap-6 w-full max-w-sm bg-slate-50 p-6 rounded-xl border border-slate-200">
+                    <div>
+                        <label for="densitySlider" class="block text-sm font-medium text-slate-700 mb-2">
+                            Massa Jenis Benda: <span id="densityValue" class="font-bold text-teal-600 text-lg">500</span> kg/m&sup3;
+                        </label>
+                        <input type="range" id="densitySlider" min="200" max="2000" step="100" value="500" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-teal-600">
+                    </div>
+                    <div class="bg-white p-4 rounded border border-slate-200 text-center shadow-sm">
+                        <h4 class="text-sm font-semibold text-slate-500 uppercase">Status:</h4>
+                        <div id="sim-status" class="text-2xl font-bold text-blue-600">Terapung</div>
+                        <p id="sim-explanation" class="text-xs text-slate-500 mt-2">&rho;<sub>b</sub> &lt; &rho;<sub>air</sub>. Gaya apung kuat menahan.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 10: Game Drag Drop -->
+        <section class="slide flex-col w-full bg-white rounded-3xl shadow-xl p-6 sm:p-10" id="slide-10">
+            <div class="flex items-center gap-4 mb-6 border-b pb-4">
+                <div class="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center text-orange-600 text-2xl">
+                    <i class="fa-solid fa-puzzle-piece"></i>
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-bold text-slate-800">Game Klasifikasi Benda</h2>
+            </div>
+            
+            <p class="text-slate-600 mb-6 text-center">Tarik dan letakkan (Drag & Drop) benda di bawah ini ke wadah status yang tepat ketika dimasukkan ke dalam air bersih!</p>
+            
+            <div class="flex flex-wrap justify-center gap-4 mb-10" id="draggable-container">
+                <div class="draggable bg-white border-2 border-slate-300 p-3 rounded-lg shadow-sm flex flex-col items-center w-28 select-none" draggable="true" data-type="terapung">
+                    <i class="fa-solid fa-tree text-3xl text-green-700 mb-2"></i>
+                    <span class="text-sm font-bold text-slate-700">Balok Kayu</span>
+                </div>
+                <div class="draggable bg-white border-2 border-slate-300 p-3 rounded-lg shadow-sm flex flex-col items-center w-28 select-none" draggable="true" data-type="tenggelam">
+                    <i class="fa-solid fa-anchor text-3xl text-slate-800 mb-2"></i>
+                    <span class="text-sm font-bold text-slate-700">Jangkar Besi</span>
+                </div>
+                <div class="draggable bg-white border-2 border-slate-300 p-3 rounded-lg shadow-sm flex flex-col items-center w-28 select-none" draggable="true" data-type="melayang">
+                    <i class="fa-solid fa-egg text-3xl text-orange-200 mb-2"></i>
+                    <span class="text-sm font-bold text-slate-700 text-center leading-tight">Telur (di Air Garam)</span>
+                </div>
+                <div class="draggable bg-white border-2 border-slate-300 p-3 rounded-lg shadow-sm flex flex-col items-center w-28 select-none" draggable="true" data-type="terapung">
+                    <i class="fa-solid fa-ship text-3xl text-blue-500 mb-2"></i>
+                    <span class="text-sm font-bold text-slate-700">Kapal Pesiar</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 w-full">
+                <div class="dropzone border-dashed border-4 border-blue-200 bg-blue-50 rounded-2xl p-6 min-h-[150px] flex flex-col items-center" data-accept="terapung">
+                    <h3 class="text-blue-700 font-bold mb-4 border-b-2 border-blue-200 w-full text-center pb-2">Terapung</h3>
+                </div>
+                <div class="dropzone border-dashed border-4 border-teal-200 bg-teal-50 rounded-2xl p-6 min-h-[150px] flex flex-col items-center" data-accept="melayang">
+                    <h3 class="text-teal-700 font-bold mb-4 border-b-2 border-teal-200 w-full text-center pb-2">Melayang</h3>
+                </div>
+                <div class="dropzone border-dashed border-4 border-slate-300 bg-slate-50 rounded-2xl p-6 min-h-[150px] flex flex-col items-center" data-accept="tenggelam">
+                    <h3 class="text-slate-700 font-bold mb-4 border-b-2 border-slate-300 w-full text-center pb-2">Tenggelam</h3>
+                </div>
+            </div>
+            
+            <div id="game-success" class="hidden mt-8 bg-green-100 border border-green-400 text-green-700 px-6 py-4 rounded-xl text-center font-bold">
+                <i class="fa-solid fa-party-horn mr-2"></i> Hebat! Kamu berhasil mengklasifikasikan semua benda dengan benar!
+            </div>
+        </section>
+
+        <!-- Slide 11: Drag the Word -->
+        <section class="slide flex-col w-full bg-white rounded-3xl shadow-xl p-6 sm:p-10" id="slide-11">
+            <div class="flex items-center gap-4 mb-6 border-b pb-4">
+                <div class="w-12 h-12 bg-emerald-100 rounded-full flex items-center justify-center text-emerald-600 text-2xl">
+                    <i class="fa-solid fa-hand-pointer"></i>
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-bold text-slate-800">Lengkapi Kalimat (Drag the Word)</h2>
+            </div>
+            
+            <p class="text-slate-600 mb-8">Tarik kata-kata di kotak berwarna ke area titik-titik yang kosong agar menjadi kalimat yang benar!</p>
+            
+            <!-- Target Kalimat -->
+            <div class="bg-slate-50 border border-slate-200 p-6 sm:p-8 rounded-2xl">
+                <p class="leading-loose text-lg text-slate-700 font-medium">
+                    Suatu benda yang dicelupkan ke dalam air akan mengalami gaya 
+                    <span class="word-dropzone inline-flex items-center justify-center w-28 h-10 bg-slate-200 border-2 border-dashed border-slate-400 rounded-lg align-middle mx-1" data-accept="apung"></span>
+                    yang besarnya sama dengan berat 
+                    <span class="word-dropzone inline-flex items-center justify-center w-28 h-10 bg-slate-200 border-2 border-dashed border-slate-400 rounded-lg align-middle mx-1" data-accept="fluida"></span>
+                    yang dipindahkan. Jika massa jenis benda lebih 
+                    <span class="word-dropzone inline-flex items-center justify-center w-24 h-10 bg-slate-200 border-2 border-dashed border-slate-400 rounded-lg align-middle mx-1" data-accept="kecil"></span>
+                    dari cairan, maka benda tersebut akan 
+                    <span class="word-dropzone inline-flex items-center justify-center w-32 h-10 bg-slate-200 border-2 border-dashed border-slate-400 rounded-lg align-middle mx-1" data-accept="terapung"></span>.
+                </p>
+            </div>
+
+            <!-- Pilihan Kata -->
+            <div class="flex gap-4 mt-8 flex-wrap justify-center border-t border-slate-100 pt-8" id="word-bank">
+                <div class="word-draggable bg-emerald-100 text-emerald-800 px-4 py-2 rounded shadow cursor-grab border border-emerald-300 font-bold select-none" draggable="true" data-word="fluida">fluida</div>
+                <div class="word-draggable bg-emerald-100 text-emerald-800 px-4 py-2 rounded shadow cursor-grab border border-emerald-300 font-bold select-none" draggable="true" data-word="terapung">terapung</div>
+                <div class="word-draggable bg-emerald-100 text-emerald-800 px-4 py-2 rounded shadow cursor-grab border border-emerald-300 font-bold select-none" draggable="true" data-word="apung">apung</div>
+                <div class="word-draggable bg-emerald-100 text-emerald-800 px-4 py-2 rounded shadow cursor-grab border border-emerald-300 font-bold select-none" draggable="true" data-word="kecil">kecil</div>
+            </div>
+
+            <div id="word-game-success" class="hidden mt-8 bg-green-100 border border-green-400 text-green-700 px-6 py-4 rounded-xl text-center font-bold">
+                <i class="fa-solid fa-check-circle mr-2"></i> Mantap! Kalimat yang kamu susun sudah sempurna.
+            </div>
+        </section>
+
+        <!-- Slide 12: Isian Singkat -->
+        <section class="slide flex-col w-full bg-white rounded-3xl shadow-xl p-6 sm:p-10" id="slide-12">
+            <div class="flex items-center gap-4 mb-6 border-b pb-4">
+                <div class="w-12 h-12 bg-indigo-100 rounded-full flex items-center justify-center text-indigo-600 text-2xl">
+                    <i class="fa-solid fa-keyboard"></i>
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-bold text-slate-800">Isian Singkat</h2>
+            </div>
+            
+            <div class="bg-indigo-50 border-l-4 border-indigo-500 p-6 rounded-r-xl mb-8">
+                <h3 class="text-xl font-semibold text-slate-800 mb-2">Pertanyaan:</h3>
+                <p class="text-slate-700 text-lg">Sebutkan nama alat pengukur massa jenis zat cair yang bekerja secara langsung berdasarkan prinsip hukum Archimedes!</p>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-4 max-w-xl">
+                <input type="text" id="short-answer-input" placeholder="Ketik jawabanmu di sini..." class="flex-1 border-2 border-slate-300 rounded-xl px-4 py-3 focus:outline-none focus:border-indigo-500 text-lg shadow-sm transition">
+                <button onclick="checkShortAnswer()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-8 rounded-xl transition shadow-md whitespace-nowrap">
+                    Cek Jawaban <i class="fa-solid fa-paper-plane ml-1"></i>
+                </button>
+            </div>
+
+            <div id="short-answer-feedback" class="mt-6 text-lg font-bold hidden px-4 py-3 rounded-lg max-w-xl">
+                <!-- Feedback akan muncul di sini -->
+            </div>
+        </section>
+
+        <!-- Slide 13: Tebak Gambar -->
+        <section class="slide flex-col w-full bg-white rounded-3xl shadow-xl p-6 sm:p-10" id="slide-13">
+            <div class="flex items-center gap-4 mb-6 border-b pb-4">
+                <div class="w-12 h-12 bg-pink-100 rounded-full flex items-center justify-center text-pink-600 text-2xl">
+                    <i class="fa-regular fa-image"></i>
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-bold text-slate-800">Tebak Gambar</h2>
+            </div>
+            
+            <p class="text-slate-600 mb-6 text-center">Perhatikan ilustrasi di bawah ini dengan saksama!</p>
+            
+            <div class="flex flex-col md:flex-row gap-8 items-center justify-center max-w-4xl mx-auto w-full">
+                <!-- Ilustrasi -->
+                <div class="w-full md:w-1/2 bg-slate-800 rounded-2xl p-8 flex justify-center shadow-inner relative overflow-hidden border-4 border-slate-200">
+                    <!-- Air Laut -->
+                    <div class="absolute bottom-0 w-full h-2/3 bg-blue-500 opacity-30"></div>
+                    <!-- SVG Kapal Selam -->
+                    <svg viewBox="0 0 200 120" class="w-48 h-48 text-yellow-400 relative z-10" fill="currentColor">
+                        <!-- Periskop -->
+                        <rect x="90" y="10" width="10" height="30" />
+                        <path d="M100,10 L115,10 L115,20 L100,20 Z" />
+                        <!-- Badan Utama -->
+                        <path d="M150,60 C150,35 120,35 100,35 C80,35 50,35 50,60 C50,85 80,85 100,85 C120,85 150,85 150,60 Z"/>
+                        <circle cx="75" cy="60" r="8" fill="#1e293b"/>
+                        <circle cx="100" cy="60" r="8" fill="#1e293b"/>
+                        <circle cx="125" cy="60" r="8" fill="#1e293b"/>
+                        <!-- Baling-baling/Ekor -->
+                        <path d="M50,60 L20,45 L20,75 Z"/>
+                    </svg>
+                </div>
+
+                <!-- Pilihan Jawaban -->
+                <div class="w-full md:w-1/2">
+                    <h3 class="text-xl font-bold text-slate-800 mb-4">Kendaraan ini dapat terapung, melayang, dan menyelam menggunakan tangki balast. Apakah nama alat ini?</h3>
+                    <div class="flex flex-col gap-3" id="guess-pic-options">
+                        <button onclick="checkGuessPic(this, false)" class="guess-btn w-full text-left p-4 rounded-xl border-2 border-slate-200 bg-white hover:bg-slate-50 transition font-semibold text-slate-700">A. Kapal Pesiar</button>
+                        <button onclick="checkGuessPic(this, true)" class="guess-btn w-full text-left p-4 rounded-xl border-2 border-slate-200 bg-white hover:bg-slate-50 transition font-semibold text-slate-700">B. Kapal Selam</button>
+                        <button onclick="checkGuessPic(this, false)" class="guess-btn w-full text-left p-4 rounded-xl border-2 border-slate-200 bg-white hover:bg-slate-50 transition font-semibold text-slate-700">C. Hidrometer</button>
+                        <button onclick="checkGuessPic(this, false)" class="guess-btn w-full text-left p-4 rounded-xl border-2 border-slate-200 bg-white hover:bg-slate-50 transition font-semibold text-slate-700">D. Balon Udara</button>
+                    </div>
+                    <div id="guess-pic-feedback" class="mt-4 hidden font-bold text-center p-3 rounded-lg border"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 14: Kuis Interaktif -->
+        <section class="slide flex-col w-full bg-white rounded-3xl shadow-xl p-6 sm:p-10" id="slide-14">
+            <div class="flex items-center gap-4 mb-6 border-b pb-4">
+                <div class="w-12 h-12 bg-teal-100 rounded-full flex items-center justify-center text-teal-600 text-2xl"><i class="fa-solid fa-clipboard-question"></i></div>
+                <h2 class="text-2xl sm:text-3xl font-bold text-slate-800">Kuis Uji Pemahaman</h2>
+            </div>
+            <div id="quiz-container" class="w-full max-w-3xl mx-auto">
+                <div class="flex justify-between items-center mb-4">
+                    <span class="text-sm font-semibold text-slate-500">Soal <span id="quiz-current-num">1</span> dari 5</span>
+                    <span class="text-sm font-semibold text-teal-600">Skor: <span id="quiz-score-live">0</span></span>
+                </div>
+                <div class="bg-slate-50 p-6 rounded-xl border border-slate-200 mb-6">
+                    <h3 id="quiz-question" class="text-lg font-semibold text-slate-800 mb-4">Pertanyaan...</h3>
+                    <div id="quiz-options" class="flex flex-col gap-3"></div>
+                </div>
+                <div id="quiz-feedback-box" class="hidden mb-4 p-4 rounded-lg">
+                    <p id="quiz-feedback-text" class="font-semibold"></p>
+                    <p id="quiz-feedback-explanation" class="text-sm mt-1"></p>
+                </div>
+                <div class="flex justify-end">
+                    <button id="btn-next-question" class="hidden bg-teal-600 hover:bg-teal-700 text-white font-bold py-2 px-6 rounded-lg transition" onclick="nextQuestion()">Soal Selanjutnya <i class="fa-solid fa-arrow-right ml-1"></i></button>
+                </div>
+            </div>
+            <div id="quiz-result" class="hidden flex-col items-center justify-center text-center py-10 w-full">
+                <div class="w-24 h-24 bg-yellow-100 rounded-full flex items-center justify-center text-yellow-500 text-5xl mb-4 shadow-inner"><i class="fa-solid fa-trophy"></i></div>
+                <h3 class="text-2xl font-bold text-slate-800 mb-2">Kuis Selesai!</h3>
+                <div class="text-6xl font-extrabold text-teal-600 mb-6" id="final-score-text">100</div>
+                <p id="motivation-message" class="text-lg font-medium text-slate-700 mb-8 max-w-md"></p>
+                <button onclick="resetQuiz()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold py-2 px-6 rounded-lg transition"><i class="fa-solid fa-rotate-right"></i> Ulangi Kuis</button>
+            </div>
+        </section>
+
+        <!-- Slide 15: Rangkuman -->
+        <section class="slide flex-col w-full bg-white rounded-3xl shadow-xl p-6 sm:p-10" id="slide-15">
+             <div class="flex items-center gap-4 mb-6 border-b pb-4">
+                <div class="w-12 h-12 bg-teal-100 rounded-full flex items-center justify-center text-teal-600 text-2xl"><i class="fa-solid fa-layer-group"></i></div>
+                <h2 class="text-2xl sm:text-3xl font-bold text-slate-800">Rangkuman Materi</h2>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl p-5 text-white shadow-md">
+                    <h3 class="font-bold text-lg mb-2"><i class="fa-solid fa-star mr-2"></i> Konsep Inti</h3>
+                    <p class="text-sm opacity-90">Gaya apung sama dengan berat fluida yang dipindahkan benda. (F<sub>a</sub> = &rho; &middot; g &middot; V)</p>
+                </div>
+                <div class="bg-gradient-to-br from-teal-500 to-teal-600 rounded-xl p-5 text-white shadow-md">
+                    <h3 class="font-bold text-lg mb-2"><i class="fa-solid fa-arrow-up-from-water-pump mr-2"></i> Terapung</h3>
+                    <p class="text-sm opacity-90">&rho; Benda &lt; &rho; Fluida. Sebagian volume ada di atas cairan.</p>
+                </div>
+                <div class="bg-gradient-to-br from-emerald-500 to-emerald-600 rounded-xl p-5 text-white shadow-md">
+                    <h3 class="font-bold text-lg mb-2"><i class="fa-solid fa-arrows-up-down mr-2"></i> Melayang</h3>
+                    <p class="text-sm opacity-90">&rho; Benda = &rho; Fluida. Berada bebas di dalam cairan.</p>
+                </div>
+                <div class="bg-gradient-to-br from-slate-600 to-slate-700 rounded-xl p-5 text-white shadow-md">
+                    <h3 class="font-bold text-lg mb-2"><i class="fa-solid fa-arrow-down mr-2"></i> Tenggelam</h3>
+                    <p class="text-sm opacity-90">&rho; Benda &gt; &rho; Fluida. Berada di dasar wadah.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 16: Referensi & Penutup -->
+        <section class="slide flex-col w-full bg-white rounded-3xl shadow-xl p-6 sm:p-10 text-center items-center justify-center" id="slide-16">
+            <div class="w-20 h-20 bg-teal-100 rounded-full flex items-center justify-center text-teal-600 text-4xl mb-6 shadow-inner"><i class="fa-solid fa-graduation-cap"></i></div>
+            <h2 class="text-3xl font-bold text-slate-800 mb-4">Selamat! Anda Telah Selesai.</h2>
+            <p class="text-slate-600 max-w-xl mx-auto mb-8">Teruslah mengeksplorasi ilmu Fisika dan bagaimana alam semesta kita bekerja!</p>
+            <div class="bg-slate-50 p-6 rounded-xl border border-slate-200 text-left w-full max-w-2xl mb-8">
+                <h3 class="font-bold text-slate-800 mb-3"><i class="fa-solid fa-book text-teal-600 mr-2"></i> Referensi:</h3>
+                <ul class="list-disc list-inside text-sm text-slate-600 space-y-2">
+                    <li>Buku Fisika SMA Kelas XI (Kemendikbudristek)</li>
+                    <li>PhET Interactive Simulations</li>
+                </ul>
+            </div>
+            <p class="text-sm text-slate-400">Dibuat oleh <strong class="text-teal-600">I Gede Yokta Pradana</strong> &copy; 2026</p>
+        </section>
+
+    </main>
+
+    <!-- Footer Navigation -->
+    <footer class="bg-white border-t border-slate-200 fixed bottom-0 w-full h-20 flex items-center justify-between px-4 sm:px-8 z-50">
+        <button id="btn-prev" onclick="prevSlide()" class="text-slate-600 hover:text-teal-600 font-semibold px-4 py-2 rounded disabled:opacity-30 disabled:cursor-not-allowed transition flex items-center gap-2">
+            <i class="fa-solid fa-arrow-left"></i> <span class="hidden sm:inline">Sebelumnya</span>
+        </button>
+        <div class="flex gap-1.5 flex-wrap justify-center max-w-[50%]" id="pagination-dots"></div>
+        <button id="btn-next" onclick="nextSlide()" class="bg-teal-600 hover:bg-teal-700 text-white font-semibold px-6 py-2 rounded-full shadow transition disabled:opacity-30 disabled:cursor-not-allowed flex items-center gap-2">
+            <span class="hidden sm:inline">Selanjutnya</span> <i class="fa-solid fa-arrow-right"></i>
+        </button>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // --- 1. SLIDE NAVIGATION LOGIC ---
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length; // Sekarang 16 slides
+        
+        const btnPrev = document.getElementById('btn-prev');
+        const btnNext = document.getElementById('btn-next');
+        const pageIndicator = document.getElementById('current-page-indicator');
+        const totalIndicator = document.getElementById('total-page-indicator');
+        const dotsContainer = document.getElementById('pagination-dots');
+        const btnHeaderMenu = document.getElementById('btn-header-menu');
+
+        totalIndicator.innerText = totalSlides;
+
+        // Create dots
+        for (let i = 0; i < totalSlides; i++) {
+            const dot = document.createElement('div');
+            dot.classList.add('w-2', 'h-2', 'rounded-full', 'bg-slate-300', 'transition-all', 'duration-300');
+            dotsContainer.appendChild(dot);
+        }
+
+        function updateUI() {
+            slides.forEach((slide, index) => {
+                slide.classList.toggle('active', index === currentSlide);
+            });
+
+            pageIndicator.innerText = currentSlide + 1;
+
+            const dots = dotsContainer.children;
+            for (let i = 0; i < dots.length; i++) {
+                dots[i].className = 'w-2 h-2 rounded-full bg-slate-300 transition-all duration-300 hidden sm:block';
+                if (i === currentSlide) {
+                    dots[i].className = 'w-4 h-2 rounded-full bg-teal-600 transition-all duration-300 block';
+                }
+            }
+
+            btnPrev.disabled = currentSlide === 0;
+            btnNext.style.display = currentSlide === totalSlides - 1 ? 'none' : 'flex';
+
+            if(currentSlide > 1) {
+                btnHeaderMenu.classList.remove('hidden');
+                btnHeaderMenu.classList.add('flex');
+            } else {
+                btnHeaderMenu.classList.add('hidden');
+                btnHeaderMenu.classList.remove('flex');
+            }
+
+            window.scrollTo(0,0);
+        }
+
+        function nextSlide() { if (currentSlide < totalSlides - 1) { currentSlide++; updateUI(); } }
+        function prevSlide() { if (currentSlide > 0) { currentSlide--; updateUI(); } }
+        function goToSlide(index) { currentSlide = index; updateUI(); }
+
+        updateUI();
+
+        // --- 2. GAME KLASIFIKASI (DRAG DROP) ---
+        const draggables = document.querySelectorAll('.draggable');
+        const dropzones = document.querySelectorAll('.dropzone');
+        let draggedItem = null;
+        let correctDrops = 0;
+        const totalItems = draggables.length;
+
+        draggables.forEach(item => {
+            item.addEventListener('dragstart', function() {
+                draggedItem = this;
+                setTimeout(() => this.style.opacity = '0.5', 0);
+            });
+            item.addEventListener('dragend', function() {
+                setTimeout(() => this.style.opacity = '1', 0);
+                draggedItem = null;
+            });
+        });
+
+        dropzones.forEach(zone => {
+            zone.addEventListener('dragover', e => {
+                e.preventDefault(); 
+                zone.classList.add('hovered');
+            });
+            zone.addEventListener('dragleave', () => zone.classList.remove('hovered'));
+            zone.addEventListener('drop', function(e) {
+                e.preventDefault();
+                this.classList.remove('hovered');
+                
+                if (draggedItem && draggedItem.classList.contains('draggable')) {
+                    const requiredType = this.getAttribute('data-accept');
+                    const itemType = draggedItem.getAttribute('data-type');
+                    
+                    if (requiredType === itemType) {
+                        this.appendChild(draggedItem);
+                        draggedItem.setAttribute('draggable', 'false');
+                        draggedItem.classList.remove('cursor-grab', 'active:cursor-grabbing');
+                        draggedItem.classList.add('border-green-500', 'bg-green-50', 'mb-2');
+                        correctDrops++;
+                        if (correctDrops === totalItems) {
+                            document.getElementById('game-success').classList.remove('hidden');
+                        }
+                    } else {
+                        draggedItem.classList.add('shake-err');
+                        setTimeout(() => draggedItem.classList.remove('shake-err'), 400);
+                    }
+                }
+            });
+        });
+
+        // --- 3. SIMULASI LOGIC ---
+        const densitySlider = document.getElementById('densitySlider');
+        const densityValue = document.getElementById('densityValue');
+        const simBlock = document.getElementById('sim-block');
+        const simBlockText = document.getElementById('sim-block-text');
+        const simStatus = document.getElementById('sim-status');
+        const simExplanation = document.getElementById('sim-explanation');
+
+        densitySlider.addEventListener('input', function() {
+            const rho = parseInt(this.value);
+            densityValue.innerText = rho;
+            simBlockText.innerText = rho;
+            
+            if (rho < 1000) {
+                const floatLevel = 75 + ((1000 - rho) / 1000) * 15; 
+                simBlock.style.bottom = `${floatLevel - 10}%`; 
+                simBlock.style.backgroundColor = '#f59e0b';
+                simStatus.innerText = 'Terapung';
+                simStatus.className = 'text-2xl font-bold text-blue-500';
+                simExplanation.innerHTML = `&rho;<sub>b</sub> &lt; &rho;<sub>air</sub>. Benda di permukaan.`;
+            } else if (rho === 1000) {
+                simBlock.style.bottom = '35%';
+                simBlock.style.backgroundColor = '#10b981';
+                simStatus.innerText = 'Melayang';
+                simStatus.className = 'text-2xl font-bold text-teal-600';
+                simExplanation.innerHTML = `&rho;<sub>b</sub> = &rho;<sub>air</sub>. Benda melayang di cairan.`;
+            } else {
+                simBlock.style.bottom = '0%';
+                simBlock.style.backgroundColor = '#ef4444';
+                simStatus.innerText = 'Tenggelam';
+                simStatus.className = 'text-2xl font-bold text-slate-700';
+                simExplanation.innerHTML = `&rho;<sub>b</sub> &gt; &rho;<sub>air</sub>. Benda jatuh ke dasar.`;
+            }
+        });
+
+
+        // --- 4. GAME DRAG THE WORD ---
+        const wordDraggables = document.querySelectorAll('.word-draggable');
+        const wordDropzones = document.querySelectorAll('.word-dropzone');
+        let draggedWord = null;
+        let correctWordDrops = 0;
+
+        wordDraggables.forEach(item => {
+            item.addEventListener('dragstart', function() {
+                draggedWord = this;
+                setTimeout(() => this.classList.add('opacity-50'), 0);
+            });
+            item.addEventListener('dragend', function() {
+                this.classList.remove('opacity-50');
+                draggedWord = null;
+            });
+        });
+
+        wordDropzones.forEach(zone => {
+            zone.addEventListener('dragover', e => {
+                e.preventDefault();
+                if(zone.children.length === 0) zone.classList.add('bg-slate-300');
+            });
+            zone.addEventListener('dragleave', () => zone.classList.remove('bg-slate-300'));
+            zone.addEventListener('drop', function(e) {
+                e.preventDefault();
+                this.classList.remove('bg-slate-300');
+                if (draggedWord && this.children.length === 0 && draggedWord.classList.contains('word-draggable')) {
+                    const requiredWord = this.getAttribute('data-accept');
+                    const wordType = draggedWord.getAttribute('data-word');
+                    if (requiredWord === wordType) {
+                        this.appendChild(draggedWord);
+                        draggedWord.setAttribute('draggable', 'false');
+                        draggedWord.classList.remove('cursor-grab', 'shadow', 'px-4', 'py-2');
+                        draggedWord.classList.add('cursor-default');
+                        this.classList.remove('border-dashed', 'border-slate-400', 'bg-slate-200');
+                        this.classList.add('border-solid', 'border-emerald-500', 'bg-emerald-50');
+                        correctWordDrops++;
+                        if (correctWordDrops === wordDropzones.length) {
+                            document.getElementById('word-game-success').classList.remove('hidden');
+                        }
+                    } else {
+                        draggedWord.classList.add('shake-err');
+                        setTimeout(() => draggedWord.classList.remove('shake-err'), 400);
+                    }
+                }
+            });
+        });
+
+        // --- 5. ISIAN SINGKAT LOGIC ---
+        function checkShortAnswer() {
+            const input = document.getElementById('short-answer-input');
+            const feedback = document.getElementById('short-answer-feedback');
+            const answer = input.value.trim().toLowerCase();
+            
+            feedback.classList.remove('hidden');
+            
+            if (answer === 'hidrometer') {
+                feedback.className = 'mt-6 text-lg font-bold px-4 py-3 rounded-lg max-w-xl bg-green-100 border border-green-400 text-green-700 block';
+                feedback.innerHTML = '<i class="fa-solid fa-check-circle mr-2"></i> Benar sekali! Alat tersebut adalah Hidrometer.';
+                input.classList.add('border-green-500', 'bg-green-50');
+                input.classList.remove('border-red-500', 'border-slate-300');
+            } else {
+                feedback.className = 'mt-6 text-lg font-bold px-4 py-3 rounded-lg max-w-xl bg-red-100 border border-red-400 text-red-700 block';
+                feedback.innerHTML = '<i class="fa-solid fa-times-circle mr-2"></i> Jawaban salah. Coba periksa kembali materi di Slide 7!';
+                input.classList.add('border-red-500');
+                input.classList.remove('border-slate-300', 'border-green-500', 'bg-green-50');
+                input.classList.add('shake-err');
+                setTimeout(() => input.classList.remove('shake-err'), 400);
+            }
+        }
+
+        // --- 6. TEBAK GAMBAR LOGIC ---
+        function checkGuessPic(btn, isCorrect) {
+            const btns = document.querySelectorAll('.guess-btn');
+            const feedback = document.getElementById('guess-pic-feedback');
+            
+            btns.forEach(b => b.disabled = true); // Disable all
+            feedback.classList.remove('hidden');
+
+            if (isCorrect) {
+                btn.classList.add('bg-green-100', 'border-green-500', 'text-green-800');
+                feedback.className = 'mt-4 font-bold text-center p-3 rounded-lg border border-green-400 bg-green-50 text-green-700 block';
+                feedback.innerHTML = '<i class="fa-solid fa-check mr-2"></i> Tepat sekali! Kapal selam menggunakan tangki balast untuk menerapkan hukum Archimedes.';
+            } else {
+                btn.classList.add('bg-red-100', 'border-red-500', 'text-red-800');
+                
+                // Highlight correct answer
+                btns[1].classList.add('bg-green-100', 'border-green-500', 'text-green-800');
+                
+                feedback.className = 'mt-4 font-bold text-center p-3 rounded-lg border border-red-400 bg-red-50 text-red-700 block';
+                feedback.innerHTML = '<i class="fa-solid fa-xmark mr-2"></i> Kurang tepat. Jawaban yang benar adalah Kapal Selam.';
+            }
+        }
+
+
+        // --- 7. QUIZ PILIHAN GANDA ---
+        const questions = [
+            { q: "Gaya ke atas yang dialami benda di dalam zat cair besarnya sama dengan...", options: ["Berat benda di udara", "Berat zat cair yang dipindahkan", "Massa jenis benda", "Volume wadah"], answer: 1, explanation: "Gaya apung sama dengan berat fluida yang dipindahkan benda." },
+            { q: "Benda dapat melayang di dalam air apabila...", options: ["Massa jenis benda > air", "Massa jenis benda < air", "Massa jenis benda = air", "Volume benda = Volume air"], answer: 2, explanation: "Benda melayang jika massa jenisnya sama dengan fluida." },
+            { q: "Kapal laut dari besi dapat terapung karena...", options: ["Besi di laut jadi ringan", "Massa jenis besi lebih kecil dari air", "Memiliki rongga udara yang besar", "Terdorong mesin ke atas"], answer: 2, explanation: "Rongga memperbesar volume sehingga massa jenis rata-rata kapal lebih kecil dari air laut." },
+            { q: "Alat yang TIDAK menggunakan prinsip Archimedes adalah...", options: ["Kapal selam", "Balon udara", "Hidrometer", "Dongkrak hidrolik"], answer: 3, explanation: "Dongkrak hidrolik menggunakan Hukum Pascal." },
+            { q: "Batu (&rho;=2500) di dalam air (&rho;=1000) akan mengalami...", options: ["Terapung", "Melayang", "Tenggelam", "Pecah"], answer: 2, explanation: "Massa jenis batu lebih besar dari air, sehingga tenggelam." }
+        ];
+
+        let currentQuestionIndex = 0; let score = 0; let hasAnswered = false;
+
+        const quizQuestionEl = document.getElementById('quiz-question');
+        const quizOptionsEl = document.getElementById('quiz-options');
+        const quizFeedbackBox = document.getElementById('quiz-feedback-box');
+        const btnNextQuestion = document.getElementById('btn-next-question');
+
+        function loadQuestion() {
+            hasAnswered = false;
+            const q = questions[currentQuestionIndex];
+            quizQuestionEl.innerText = `${currentQuestionIndex + 1}. ${q.q}`;
+            document.getElementById('quiz-current-num').innerText = currentQuestionIndex + 1;
+            quizFeedbackBox.classList.add('hidden');
+            btnNextQuestion.classList.add('hidden');
+            quizOptionsEl.innerHTML = '';
+            
+            q.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn w-full text-left p-4 rounded-lg border-2 border-slate-200 bg-white';
+                btn.innerHTML = `<span class="inline-block w-6 h-6 rounded-full bg-slate-100 text-center font-bold mr-3 text-slate-600">${String.fromCharCode(65 + index)}</span> ${opt}`;
+                btn.onclick = () => selectAnswer(index, btn);
+                quizOptionsEl.appendChild(btn);
+            });
+        }
+
+        function selectAnswer(selectedIndex, btnElement) {
+            if (hasAnswered) return; hasAnswered = true;
+            const q = questions[currentQuestionIndex];
+            const isCorrect = selectedIndex === q.answer;
+            const allBtns = quizOptionsEl.querySelectorAll('button');
+
+            allBtns.forEach(b => b.disabled = true);
+            quizFeedbackBox.classList.remove('hidden');
+
+            if (isCorrect) {
+                score += 20; document.getElementById('quiz-score-live').innerText = score;
+                btnElement.classList.add('correct');
+                quizFeedbackBox.className = 'mb-4 p-4 rounded-lg bg-green-50 border border-green-200 text-green-800 block';
+                document.getElementById('quiz-feedback-text').innerHTML = 'Benar!';
+            } else {
+                btnElement.classList.add('wrong');
+                allBtns[q.answer].classList.add('correct');
+                quizFeedbackBox.className = 'mb-4 p-4 rounded-lg bg-red-50 border border-red-200 text-red-800 block';
+                document.getElementById('quiz-feedback-text').innerHTML = 'Salah.';
+            }
+
+            document.getElementById('quiz-feedback-explanation').innerHTML = `<strong>Penjelasan:</strong> ${q.explanation}`;
+            btnNextQuestion.innerHTML = currentQuestionIndex === questions.length - 1 ? 'Lihat Hasil <i class="fa-solid fa-flag-checkered ml-1"></i>' : 'Selanjutnya <i class="fa-solid fa-arrow-right ml-1"></i>';
+            btnNextQuestion.classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            currentQuestionIndex < questions.length ? loadQuestion() : showQuizResult();
+        }
+
+        function showQuizResult() {
+            document.getElementById('quiz-container').classList.add('hidden');
+            document.getElementById('quiz-result').classList.remove('hidden');
+            document.getElementById('quiz-result').classList.add('flex');
+            document.getElementById('final-score-text').innerText = score;
+            const msgEl = document.getElementById('motivation-message');
+            msgEl.innerText = score === 100 ? "Sempurna! Anda sangat memahami materi." : score >= 60 ? "Kerja bagus! Pelajari sedikit lagi agar sempurna." : "Jangan menyerah! Coba baca ulang materinya.";
+        }
+
+        function resetQuiz() {
+            score = 0; currentQuestionIndex = 0;
+            document.getElementById('quiz-score-live').innerText = score;
+            document.getElementById('quiz-result').classList.add('hidden');
+            document.getElementById('quiz-result').classList.remove('flex');
+            document.getElementById('quiz-container').classList.remove('hidden');
+            loadQuestion();
+        }
+
+        loadQuestion();
+
+        // --- 8. FULLSCREEN LOGIC BERSERTA GOOGLE SITES FALLBACK ---
+        let toastTimeout;
+        function showToast() {
+            const toast = document.getElementById('toast');
+            toast.classList.add('toast-active');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('toast-active');
+            }, 6000); // Sembunyikan setelah 6 detik
+        }
+
+        function toggleFullScreen() {
+            if (!document.fullscreenElement) {
+                if (document.documentElement.requestFullscreen) {
+                    // Try to request fullscreen, catch iframe restrictions
+                    document.documentElement.requestFullscreen().catch(err => {
+                        console.warn(`Fullscreen ditolak oleh browser: ${err.message}`);
+                        showToast(); // Memunculkan notifikasi UI
+                    });
+                } else {
+                    showToast(); // Fallback untuk browser lawas
+                }
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                }
+            }
+        }
+
+        // Listener ikon fullscreen
+        document.addEventListener('fullscreenchange', () => {
+            const icon = document.getElementById('icon-fullscreen');
+            if (document.fullscreenElement) {
+                icon.classList.remove('fa-expand');
+                icon.classList.add('fa-compress');
+            } else {
+                icon.classList.remove('fa-compress');
+                icon.classList.add('fa-expand');
+            }
+        });
+    </script>
+</body>
+</html>
